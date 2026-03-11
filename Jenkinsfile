@@ -39,22 +39,25 @@ EOF
       }
     }
 
-    stage('Run with Docker Compose') {
-      steps {
-        sh '''
-          echo "Starting MERN stack with Docker Compose..."
-          docker compose up -d --no-build
+   stage('Run with Docker Compose') {
+  steps {
+    sh '''
+      echo "Stopping old containers..."
+      docker compose down || true
 
-          echo "Showing running containers..."
-          docker ps
+      echo "Starting MERN stack..."
+      docker compose up -d --no-build
 
-          echo "===== Backend Logs ====="
-          docker logs backend || true
+      echo "Running containers:"
+      docker ps
 
-          echo "===== Frontend Logs ====="
-          docker logs frontend || true
-        '''
-      }
-    }
+      echo "===== Backend Logs ====="
+      docker logs backend || true
+
+      echo "===== Frontend Logs ====="
+      docker logs frontend || true
+    '''
+  }
+}
   }
 }

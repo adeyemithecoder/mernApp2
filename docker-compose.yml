@@ -1,3 +1,5 @@
+version: "3.9"
+
 services:
   mongo:
     image: mongo:6.0
@@ -9,13 +11,14 @@ services:
       - mern-net
 
   backend:
-    build: 
+    image: mern-backend:jenkins
+    build:
       context: ./server
       dockerfile: Dockerfile
     container_name: backend
     restart: unless-stopped
     env_file:
-      - ./server/.env        
+      - ./server/.env
     ports:
       - "5000:5000"
     depends_on:
@@ -24,6 +27,7 @@ services:
       - mern-net
 
   frontend:
+    image: mern-frontend:jenkins
     build:
       context: ./client
       dockerfile: Dockerfile
