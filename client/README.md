@@ -4,6 +4,80 @@
 
 # ===============================
 
+docker build -t mern-backend:local ./server
+docker build -t mern-frontend:local ./client --build-arg VITE_API_URL=http://localhost:5000/api
+
+docker tag mern-backend:local mathewadeyemi/mern-backend:1.0.0
+docker tag mern-frontend:local mathewadeyemi/mern-frontend:1.0.0
+
+docker push mathewadeyemi/mern-backend:1.0.0
+docker push mathewadeyemi/mern-frontend:1.0.0
+
+docker pull mathewadeyemi/mern-backend:1.0.0
+docker pull mathewadeyemi/mern-frontend:1.0.0
+
+docker run -d --name mongo --network mern-net -v mongo-data:/data/db mongo:6.0
+docker run -d --name mongo --network mern-net -v mernapp2_mongo-data:/data/db mongo:6.0
+
+docker run -d --name backend --network mern-net -e MONGO_URI='mongodb://mongo:27017/taskdb' -p 5000:5000 mathewadeyemi/mern-backend:1.0.0
+docker run -d --name frontend --network mern-net -p 5173:5173 mathewadeyemi/mern-frontend:1.0.0
+
+docker pull jenkins/jenkins:lts
+
+docker run -d --name jenkins -u 0 -p 8080:8080 -p 50000:50000 \
+-v jenkins_home:/var/jenkins_home \
+-v /var/run/docker.sock:/var/run/docker.sock \
+jenkins/jenkins:lts
+
+docker exec -u 0 -it jenkins bash
+apt-get update && apt-get install -y docker.io
+usermod -aG docker jenkins
+exit
+
+docker restart jenkins
+
+docker exec -it jenkins docker --version
+
+docker exec -it jenkins docker ps -a
+
+docker exec -u 0 -it jenkins bash -c "
+apt-get update && apt-get install -y ca-certificates curl gnupg lsb-release
+"
+
+# check container - docker exec -it jenkins docker ps -a
+
+# install docker compose binary -
+docker exec -u 0 -it jenkins bash
+
+# create plugin directories
+mkdir -p /usr/libexec/docker/cli-plugins /usr/local/lib/docker/cli-plugins
+
+# install curl if missing
+apt-get update && apt-get install -y curl
+
+# download compose v2 binary for this container OS/ARCH
+curl -fL "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/libexec/docker/cli-plugins/docker-compose || \
+curl -fL "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/lib/docker/cli-plugins/docker-compose
+
+# make it executable
+chmod +x /usr/libexec/docker/cli-plugins/docker-compose || chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+
+# show plugin file and verify version
+ls -l /usr/libexec/docker/cli-plugins /usr/local/lib/docker/cli-plugins
+docker compose version || echo "docker compose not available"
+
+# show plugin file and verify version
+
+docker exec -it jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+
+https://github.com/octocat/Hello-World
+
+echo "Cloned Repo Content:"
+ls -l
+echo
+echo "README file content:"
+cat README
+
 # Check docker version
 
 docker --version
@@ -165,6 +239,8 @@ docker system prune -a
 
 # Build and start services
 
+docker compose up --build -d
+
 docker compose up --build
 
 # Start services in background
@@ -252,6 +328,9 @@ nano install_docker_amazon.sh
 
 chmod +x file_name.sh
 
+chmod +x install_docker_amazon.sh
+./install_docker_amazon.sh
+
 # Run the script
 
 ./file_name.sh
@@ -280,6 +359,9 @@ docker compose version
 sudo dnf install -y git
 
 git clone https://github.com/adeyemithecoder/mernApp.git myapp
+cd myapp
+
+nano server/.env
 
 PORT=5000
 NODE_ENV=production
@@ -324,5 +406,4 @@ echo
 echo "After re-login, test with:"
 echo "docker run hello-world"
 
-chmod +x install_docker_amazon.sh
-./install_docker_amazon.sh
+choco install kubernetes-cli
